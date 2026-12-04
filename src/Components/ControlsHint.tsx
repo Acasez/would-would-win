@@ -18,15 +18,7 @@ export default function ControlsHint() {
   );
 
   return (
-    <div
-      style={{
-        display: "flex",
-        gap: "1rem",
-        justifyContent: "center",
-        marginBottom: "1.5rem",
-        flexWrap: "wrap",
-      }}
-    >
+    <div className="flex gap-3 justify-center mb-3 m-2">
       {controlsHint("←", "Vote Left")}
       {controlsHint("→", "Vote Right")}
       {controlsHint("↑", "Undo")}

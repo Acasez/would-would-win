@@ -8,12 +8,12 @@ const CHARACTERS_TO_DISPLAY = 10;
 
 export default function Leaderboard({ characters }: LeaderboardProps) {
   return (
-    <div style={{ marginTop: "3rem" }}>
+    <div className="mt-2">
       <h2>🏆 Leaderboard ({characters.length} characters)</h2>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr style={{ borderBottom: "2px solid #eee" }}>
+          <thead className="border-b-2 border-bg-obsidian">
+            <tr>
               <th style={{ padding: "0.75rem", textAlign: "left" }}>Rank</th>
               <th style={{ padding: "0.75rem", textAlign: "left" }}>Name</th>
               <th style={{ padding: "0.75rem", textAlign: "left" }}>Source</th>
@@ -35,7 +35,7 @@ export default function Leaderboard({ characters }: LeaderboardProps) {
                     : 0;
 
                 return (
-                  <tr key={char.id} style={{ borderBottom: "1px solid #eee" }}>
+                  <tr key={char.id} className="border-b border-bg-obsidian">
                     <td
                       style={{
                         padding: "0.75rem",

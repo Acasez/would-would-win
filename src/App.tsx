@@ -352,7 +352,7 @@ export default function App() {
 
       {/* Last Match Banner + Undo */}
       {lastMatch && (
-        <div className="flex justify-center gap-1 p-1 mb-2 bg-amber-100 border-amber-300 border-2 rounded-2xl mx-50">
+        <div className="flex justify-center gap-1 p-1 mb-2 bg-amber-100 border-amber-300 border-2 rounded-2xl max-w-1575">
           <span className="text-lg text-bg-stone-border p-2">
             ⏪ Last match: <strong>{lastMatch.winnerName}</strong> beat{" "}
             <strong>{lastMatch.loserName}</strong>
