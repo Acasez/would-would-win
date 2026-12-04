@@ -9,8 +9,10 @@ const CHARACTERS_TO_DISPLAY = 10;
 
 export default function Leaderboard({ characters }: LeaderboardProps) {
   return (
-    <div className="mt-2">
-      <h2>🏆 Leaderboard ({characters.length} characters)</h2>
+    <div className="mt-2 max-w-225 block mx-auto">
+      <h2 className="text-2xl underline text-center">
+        🏆 Leaderboard ({characters.length} characters)
+      </h2>
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead className="border-b-2 border-bg-obsidian">
