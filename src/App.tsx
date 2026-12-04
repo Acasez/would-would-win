@@ -6,8 +6,9 @@ import BattleCard from "./Components/BattleCard.tsx";
 import type { ICharacter } from "./types/Character.ts";
 import type { IMatchHistory } from "./types/MatchHistory.ts";
 import { MIN_ELO_BEFORE_DROPPING } from "./consts/EloConsts.ts";
-import { calculateNewElo } from "./utills/calculateElo.ts";
-import { parseCSV } from "./utills/importCharacters.ts";
+import { calculateNewElo } from "./utils/calculateElo.ts";
+import { parseCSV } from "./utils/importCharacters.ts";
+import { EXAMPLE_CHARS } from "./consts/ExampleChars.ts";
 
 export default function App() {
   const [characters, setCharacters] = useState<ICharacter[]>([]);
@@ -45,40 +46,7 @@ export default function App() {
     if (saved) {
       initialChars = JSON.parse(saved);
     } else {
-      initialChars = [
-        {
-          id: 1,
-          name: "Edward Elric",
-          source: "Fullmetal Alchemist",
-          wins: 0,
-          losses: 0,
-          elo: 1000,
-        },
-        {
-          id: 2,
-          name: "Lae'zel",
-          source: "Baldur's Gate 3",
-          wins: 0,
-          losses: 0,
-          elo: 1000,
-        },
-        {
-          id: 3,
-          name: "Corin Cadence",
-          source: "Arcane Ascension",
-          wins: 0,
-          losses: 0,
-          elo: 1000,
-        },
-        {
-          id: 4,
-          name: "Cassian Andor",
-          source: "Andor",
-          wins: 0,
-          losses: 0,
-          elo: 1000,
-        },
-      ];
+      initialChars = EXAMPLE_CHARS;
     }
 
     setCharacters(initialChars);
