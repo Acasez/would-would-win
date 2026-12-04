@@ -1,7 +1,7 @@
 import type { Character } from "./Character";
 
-export interface User {
+export type User = {
   name: string;
   characters: Character[];
   wins: number;
-}
+};
