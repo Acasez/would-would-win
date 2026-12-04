@@ -4,7 +4,7 @@ import CSVImportInstructions from "./Components/CSVImportInstructions.tsx";
 import Leaderboard from "./Components/Leaderboard.tsx";
 import BattleCard from "./Components/BattleCard.tsx";
 import type { Character } from "./types/Character.ts";
-import type { IMatchHistory } from "./types/MatchHistory.ts";
+import type { MatchHistory } from "./types/MatchHistory.ts";
 import { MIN_ELO_BEFORE_DROPPING } from "./consts/EloConsts.ts";
 import { calculateNewElo } from "./utils/calculateElo.ts";
 import { parseCSV } from "./utils/importCharacters.ts";
@@ -32,7 +32,7 @@ export default function App() {
   const [rightChar, setRightChar] = useState<Character | null>(
     initialPair?.[1] ?? null,
   );
-  const [lastMatch, setLastMatch] = useState<IMatchHistory | null>(null);
+  const [lastMatch, setLastMatch] = useState<MatchHistory | null>(null);
   const [topTenNotices, setTopTenNotices] = useState<
     {
       name: string;

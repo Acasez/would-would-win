@@ -1,6 +1,6 @@
 import type { Character } from "./Character";
 
-export interface IMatchHistory {
+export interface MatchHistory {
   prevCharacters: Character[];
   prevLeft: Character;
   prevRight: Character;
