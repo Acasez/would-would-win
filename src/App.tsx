@@ -3,7 +3,7 @@ import ControlsHint from "./Components/ControlsHint.tsx";
 import CSVImportInstructions from "./Components/CSVImportInstructions.tsx";
 import Leaderboard from "./Components/Leaderboard.tsx";
 import BattleCard from "./Components/BattleCard.tsx";
-import type { ICharacter } from "./types/Character.ts";
+import type { Character } from "./types/Character.ts";
 import type { IMatchHistory } from "./types/MatchHistory.ts";
 import { MIN_ELO_BEFORE_DROPPING } from "./consts/EloConsts.ts";
 import { calculateNewElo } from "./utils/calculateElo.ts";
@@ -11,9 +11,9 @@ import { parseCSV } from "./utils/importCharacters.ts";
 import { EXAMPLE_CHARS } from "./consts/ExampleChars.ts";
 
 export default function App() {
-  const [characters, setCharacters] = useState<ICharacter[]>([]);
-  const [leftChar, setLeftChar] = useState<ICharacter | null>(null);
-  const [rightChar, setRightChar] = useState<ICharacter | null>(null);
+  const [characters, setCharacters] = useState<Character[]>([]);
+  const [leftChar, setLeftChar] = useState<Character | null>(null);
+  const [rightChar, setRightChar] = useState<Character | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [lastMatch, setLastMatch] = useState<IMatchHistory | null>(null);
   const [topTenNotices, setTopTenNotices] = useState<
@@ -41,7 +41,7 @@ export default function App() {
 
   useEffect(() => {
     const saved = localStorage.getItem("battleCharacters");
-    let initialChars: ICharacter[];
+    let initialChars: Character[];
 
     if (saved) {
       initialChars = JSON.parse(saved);
@@ -84,7 +84,7 @@ export default function App() {
         const battledChars = prev.filter((c) => c.wins > 0 || c.losses > 0);
 
         const existingIds = new Set(battledChars.map((c) => c.id));
-        const newCharacters: ICharacter[] = parsedData
+        const newCharacters: Character[] = parsedData
           .filter((c) => !existingIds.has(c.id))
           .map((c) => ({ ...c, wins: 0, losses: 0, elo: 1000 }));
 
@@ -111,7 +111,7 @@ export default function App() {
   };
 
   const MIN_CHARS_FOR_TOP_TEN_NOTICES = 30;
-  const updateTopTen = (updatedChars: ICharacter[]) => {
+  const updateTopTen = (updatedChars: Character[]) => {
     const newSorted = [...updatedChars].sort((a, b) => b.elo - a.elo);
     const newTopTenIds = newSorted.slice(0, 10).map((c) => c.id);
     const prevTopTenIds = topTenRef.current;

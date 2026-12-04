@@ -1,7 +1,7 @@
-import type { ICharacter } from "../types/Character";
+import type { Character } from "../types/Character";
 
 interface BattleCardProps {
-  character: ICharacter;
+  character: Character;
   handleVote: (characterId: number) => void;
 }
 

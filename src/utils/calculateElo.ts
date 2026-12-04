@@ -1,11 +1,11 @@
 import { K_FACTOR } from "../consts/EloConsts";
-import type { ICharacter } from "../types/Character";
+import type { Character } from "../types/Character";
 
 export function calculateNewElo(
   winnerId: number,
   loserId: number,
-  characters: ICharacter[],
-): ICharacter[] {
+  characters: Character[],
+): Character[] {
   const charCopy = [...characters];
   const winner = charCopy.find((c) => c.id === winnerId)!;
   const loser = charCopy.find((c) => c.id === loserId)!;

@@ -1,8 +1,8 @@
-import type { ICharacter } from "../types/Character";
+import type { Character } from "../types/Character";
 
 // Leaderboard.tsx
 interface LeaderboardProps {
-  characters: ICharacter[];
+  characters: Character[];
 }
 
 const CHARACTERS_TO_DISPLAY = 10;

@@ -1,9 +1,9 @@
-import type { ICharacter } from "./Character";
+import type { Character } from "./Character";
 
 export interface IMatchHistory {
-  prevCharacters: ICharacter[];
-  prevLeft: ICharacter;
-  prevRight: ICharacter;
+  prevCharacters: Character[];
+  prevLeft: Character;
+  prevRight: Character;
   winnerName: string;
   loserName: string;
 }

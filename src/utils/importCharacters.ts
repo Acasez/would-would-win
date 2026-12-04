@@ -1,8 +1,8 @@
-import type { ICharacter } from "../types/Character";
+import type { Character } from "../types/Character";
 
 export function parseCSV(
   csvContent: string,
-): Omit<ICharacter, "wins" | "losses" | "elo">[] {
+): Omit<Character, "wins" | "losses" | "elo">[] {
   const lines = csvContent.trim().split("\n");
   const dataLines = lines.slice(1);
 
