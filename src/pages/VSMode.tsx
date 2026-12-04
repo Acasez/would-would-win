@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import BattleCard from "../Components/BattleCard";
-import ImportExportControls, {
-  type ImportedCharacter,
-} from "../Components/ImportExportControls";
+import VSUserPanel from "../Components/VSUserPanel";
+import type { ImportedCharacter } from "../Components/ImportExportControls";
 import type { Character } from "../types/Character";
 import type { User } from "../types/User";
 
@@ -80,13 +79,9 @@ export default function VSMode() {
     }));
 
     const nextLeftUser =
-      side === "left"
-        ? { ...leftUser, characters, wins: 0 }
-        : leftUser;
+      side === "left" ? { ...leftUser, characters } : leftUser;
     const nextRightUser =
-      side === "right"
-        ? { ...rightUser, characters, wins: 0 }
-        : rightUser;
+      side === "right" ? { ...rightUser, characters } : rightUser;
 
     if (side === "left") {
       setLeftUser(nextLeftUser);
@@ -116,74 +111,59 @@ export default function VSMode() {
 
   return (
     <main className="p-2 mx-5">
-      <div className="grid gap-4 mb-4 md:grid-cols-2">
-        {(
-          [
-            {
-              side: "left",
-              user: leftUser,
-              inputRef: leftFileInputRef,
-            },
-            {
-              side: "right",
-              user: rightUser,
-              inputRef: rightFileInputRef,
-            },
-          ] as const
-        ).map(({ side, user, inputRef }) => (
-          <section
-            key={side}
-            className="p-3 bg-bg-quartz rounded-lg text-center"
-          >
-            <h2 className="text-xl">{user.name}</h2>
-            <p>{user.characters.length} characters loaded</p>
-            <p>Wins: {user.wins}</p>
-            <ImportExportControls
-              fileInputRef={inputRef}
-              onImport={(characters) => handleImport(side, characters)}
-              importLabel={`📥 Import ${user.name} CSV`}
-            />
-          </section>
-        ))}
-      </div>
-
       <p className="mb-3 text-center text-sm">
         Each CSV should have <code>ID</code>, <code>Name</code>, and{" "}
         <code>Source</code> columns, in that order. Importing a new CSV replaces
-        that side&apos;s roster and resets its score.
+        that side&apos;s roster without resetting its score.
       </p>
 
-      {leftCharacter && rightCharacter ? (
-        <>
-          <div className="flex flex-row justify-center items-center gap-5 mb-3">
-            <BattleCard
-              character={leftCharacter}
-              handleVote={() => chooseWinner("left")}
-              showStats={false}
-            />
-            <div className="self-center text-4xl text-remove text-shadow-lg">
-              VS
-            </div>
-            <BattleCard
-              character={rightCharacter}
-              handleVote={() => chooseWinner("right")}
-              showStats={false}
-            />
-          </div>
-          <div className="flex justify-center">
-            <button
-              onClick={() => pickNewMatchup()}
-              className="px-5 p-2 bg-purple-500 text-white rounded-lg cursor-pointer"
-            >
-              Next matchup →
-            </button>
-          </div>
-        </>
-      ) : (
-        <p className="p-6 text-center">
-          Import a CSV for both sides to generate a matchup.
-        </p>
-      )}
+      <div className="flex flex-row justify-between">
+        <VSUserPanel
+          user={leftUser}
+          fileInputRef={leftFileInputRef}
+          onNameChange={(name) => setLeftUser((user) => ({ ...user, name }))}
+          onImport={(characters) => handleImport("left", characters)}
+        />
+        <div>
+          {leftCharacter && rightCharacter ? (
+            <>
+              <div className="flex flex-row justify-center items-center gap-5 mb-3">
+                <BattleCard
+                  character={leftCharacter}
+                  handleVote={() => chooseWinner("left")}
+                  showStats={false}
+                />
+                <div className="self-center text-4xl text-remove text-shadow-lg">
+                  VS
+                </div>
+                <BattleCard
+                  character={rightCharacter}
+                  handleVote={() => chooseWinner("right")}
+                  showStats={false}
+                />
+              </div>
+              <div className="flex justify-center">
+                <button
+                  onClick={() => pickNewMatchup()}
+                  className="px-5 p-2 bg-purple-500 text-white rounded-lg cursor-pointer"
+                >
+                  Next matchup →
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="p-6 text-center">
+              Import a CSV for both sides to generate a matchup.
+            </p>
+          )}
+        </div>
+        <VSUserPanel
+          user={rightUser}
+          fileInputRef={rightFileInputRef}
+          onNameChange={(name) => setRightUser((user) => ({ ...user, name }))}
+          onImport={(characters) => handleImport("right", characters)}
+        />
+      </div>
     </main>
   );
 }
