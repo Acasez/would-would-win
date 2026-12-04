@@ -347,49 +347,19 @@ export default function App() {
   }
 
   return (
-    <div
-      style={{
-        fontFamily: "system-ui",
-        padding: "2rem",
-        maxWidth: "1000px",
-        margin: "0 auto",
-      }}
-    >
-      <h1 style={{ textAlign: "center", marginBottom: "2rem" }}>
-        ⚔️ Who Would Win?
-      </h1>
+    <div className="p-2 mx-5">
+      <h1 className="text-center text-2xl underline mb-3">⚔️ Who Would Win?</h1>
 
       {/* Last Match Banner + Undo */}
       {lastMatch && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "1rem",
-            padding: "0.75rem 1.25rem",
-            marginBottom: "1.5rem",
-            backgroundColor: "#fff8e1",
-            border: "1px solid #ffe082",
-            borderRadius: "8px",
-          }}
-        >
-          <span style={{ fontSize: "0.9rem", color: "#5d4037" }}>
+        <div className="flex justify-center gap-1 p-1 mb-2 bg-amber-100 border-amber-300 border-2 rounded-2xl mx-50">
+          <span className="text-lg text-bg-stone-border p-2">
             ⏪ Last match: <strong>{lastMatch.winnerName}</strong> beat{" "}
             <strong>{lastMatch.loserName}</strong>
           </span>
           <button
             onClick={handleUndo}
-            style={{
-              padding: "0.4rem 1rem",
-              fontSize: "0.85rem",
-              backgroundColor: "#ff9800",
-              color: "white",
-              border: "none",
-              borderRadius: "6px",
-              cursor: "pointer",
-              whiteSpace: "nowrap",
-            }}
+            className="p-2 bg-DEX text-white cursor-pointer rounded-xl"
           >
             ↩️ Undo Vote
           </button>
@@ -398,20 +368,9 @@ export default function App() {
 
       {/* Top 10 Movement Notice */}
       {topTenNotices.length > 0 && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            padding: "0.75rem 1.25rem",
-            marginBottom: "1.5rem",
-            backgroundColor: "#e8f5e9",
-            border: "1px solid #81c784",
-            borderRadius: "8px",
-          }}
-        >
-          <span style={{ fontSize: "1.2rem" }}>📈</span>
-          <span style={{ fontSize: "0.9rem", color: "#2e7d32" }}>
+        <div className="flex flex-col gap-1 p-1 mb-1 bg-bg-quartz border border-bg-stone">
+          <span className="text-lg">📈</span>
+          <span>
             {topTenNotices.map((n, i) => (
               <span key={i}>
                 <strong>{n.name}</strong>{" "}
@@ -424,20 +383,9 @@ export default function App() {
       )}
 
       {eloRemovalNotices.length > 0 && (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            padding: "0.75rem 1.25rem",
-            marginBottom: "1.5rem",
-            backgroundColor: "#ffebee",
-            border: "1px solid #ef9a9a",
-            borderRadius: "8px",
-          }}
-        >
-          <span style={{ fontSize: "1.2rem" }}>💀</span>
-          <span style={{ fontSize: "0.9rem", color: "#c62828" }}>
+        <div className="flex flex-col gap-1 p-1 mb-1 bg-bg-quartz border border-bg-stone">
+          <span className="text-lg">💀</span>
+          <span>
             {eloRemovalNotices.map((name, i) => (
               <span key={i}>
                 <strong>{name}</strong> fell below 800 ELO and was removed
@@ -449,15 +397,7 @@ export default function App() {
       )}
 
       {/* Import/Export Controls */}
-      <div
-        style={{
-          display: "flex",
-          gap: "1rem",
-          justifyContent: "center",
-          marginBottom: "2rem",
-          flexWrap: "wrap",
-        }}
-      >
+      <div className="flex flex-row gap-2 justify-center mb-2">
         <input
           ref={fileInputRef}
           type="file"
@@ -468,45 +408,21 @@ export default function App() {
 
         <button
           onClick={triggerImport}
-          style={{
-            padding: "0.5rem 1rem",
-            fontSize: "0.9rem",
-            backgroundColor: "#4CAF50",
-            color: "white",
-            border: "none",
-            borderRadius: "6px",
-            cursor: "pointer",
-          }}
+          className="p-2 bg-button-add text-white cursor-pointer rounded-lg"
         >
           📥 Import CSV
         </button>
 
         <button
           onClick={exportData}
-          style={{
-            padding: "0.5rem 1rem",
-            fontSize: "0.9rem",
-            backgroundColor: "#2196F3",
-            color: "white",
-            border: "none",
-            borderRadius: "6px",
-            cursor: "pointer",
-          }}
+          className="p-2 bg-aquamarine text-white cursor-pointer rounded-lg"
         >
           💾 Export Backup
         </button>
 
         <button
           onClick={resetData}
-          style={{
-            padding: "0.5rem 1rem",
-            fontSize: "0.9rem",
-            backgroundColor: "#ff4757",
-            color: "white",
-            border: "none",
-            borderRadius: "6px",
-            cursor: "pointer",
-          }}
+          className="p-2 bg-remove text-white cursor-pointer rounded-lg"
         >
           🗑️ Reset
         </button>
@@ -515,28 +431,9 @@ export default function App() {
       <ControlsHint />
 
       {/* Battle Cards */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "2rem",
-          marginBottom: "2rem",
-          justifyContent: "center",
-        }}
-      >
+      <div className="flex flew-row justify-center gap-5 mb-3">
         <BattleCard character={leftChar} handleVote={handleVote} />
-        <div
-          style={{
-            textAlign: "center",
-            verticalAlign: "center",
-            fontSize: "2rem",
-            fontWeight: "bold",
-            color: "#ff4757",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
+        <div className="self-center align-middle text-4xl bold text-remove text-shadow-lg">
           VS
         </div>
 
@@ -547,15 +444,9 @@ export default function App() {
         <button
           onClick={pickNewPair}
           style={{
-            padding: "0.75rem 2rem",
-            fontSize: "1rem",
-            backgroundColor: "#6d4aff",
-            color: "white",
-            border: "none",
-            borderRadius: "8px",
-            cursor: "pointer",
             boxShadow: "0 4px 12px rgba(109, 78, 255, 0.3)",
           }}
+          className="px-5 p-2 bg-purple-500 text-white rounded-lg"
         >
           Skip →
         </button>
