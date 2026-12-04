@@ -1,4 +1,5 @@
-import { type ICharacter } from "../App";
+import type { ICharacter } from "../types/Character";
+
 // Leaderboard.tsx
 interface LeaderboardProps {
   characters: ICharacter[];

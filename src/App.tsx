@@ -3,23 +3,8 @@ import ControlsHint from "./Components/ControlsHint.tsx";
 import CSVImportInstructions from "./Components/CSVImportInstructions.tsx";
 import Leaderboard from "./Components/Leaderboard.tsx";
 import BattleCard from "./Components/BattleCard.tsx";
-
-export interface ICharacter {
-  id: number;
-  name: string;
-  source: string;
-  wins: number;
-  losses: number;
-  elo: number;
-}
-
-interface IMatchHistory {
-  prevCharacters: ICharacter[];
-  prevLeft: ICharacter;
-  prevRight: ICharacter;
-  winnerName: string;
-  loserName: string;
-}
+import type { ICharacter } from "./types/Character.ts";
+import type { IMatchHistory } from "./types/MatchHistory.ts";
 
 const K_FACTOR = 48;
 const MIN_ELO_BEFORE_DROPPING = 800;
