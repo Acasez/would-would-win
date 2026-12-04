@@ -1,5 +1,5 @@
 import type { Character } from "../types/Character";
-import { parseCSV } from "../utils/importCharacters";
+import { parseCHaracterCSV } from "../utils/importCharacters";
 
 export type ImportedCharacter = Omit<Character, "wins" | "losses" | "elo">;
 
@@ -32,7 +32,7 @@ export default function ImportExportControls({
         return;
       }
 
-      const parsedData = parseCSV(content);
+      const parsedData = parseCHaracterCSV(content);
 
       if (parsedData.length === 0) {
         alert("No valid characters found in CSV!");

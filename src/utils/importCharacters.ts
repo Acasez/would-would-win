@@ -1,6 +1,6 @@
 import type { Character } from "../types/Character";
 
-export function parseCSV(
+export function parseCHaracterCSV(
   csvContent: string,
 ): Omit<Character, "wins" | "losses" | "elo">[] {
   const lines = csvContent.trim().split("\n");
