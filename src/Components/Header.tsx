@@ -1,16 +1,18 @@
+import type { Modes } from "../types/Modes";
+
 interface HeaderProps {
-  setMode: React.Dispatch<React.SetStateAction<"elo" | "vs">>;
-  mode: "elo" | "vs";
+  setMode: React.Dispatch<React.SetStateAction<Modes>>;
+  mode: Modes;
 }
 
 export default function Header({ setMode, mode }: HeaderProps) {
   return (
     <div className="bg-bg-obsidian flex w-full text-white justify-center gap-10">
       <button
-        onClick={() => setMode("elo")}
-        aria-pressed={mode === "elo"}
+        onClick={() => setMode("Elo")}
+        aria-pressed={mode === "Elo"}
         className={`p-2 rounded-lg cursor-pointer bg-bg-obsidian ${
-          mode === "elo" ? " text-aquamarine" : "text-white"
+          mode === "Elo" ? " text-aquamarine" : "text-white"
         }`}
       >
         ELO Mode
@@ -18,10 +20,10 @@ export default function Header({ setMode, mode }: HeaderProps) {
       <h1 className="text-center text-2xl underline my-2">⚔️ Who Would Win?</h1>
 
       <button
-        onClick={() => setMode("vs")}
-        aria-pressed={mode === "vs"}
+        onClick={() => setMode("Vs")}
+        aria-pressed={mode === "Vs"}
         className={`p-2 rounded-lg cursor-pointer bg-bg-obsidian ${
-          mode === "vs" ? " text-aquamarine" : "text-white"
+          mode === "Vs" ? " text-aquamarine" : "text-white"
         }`}
       >
         VS Mode

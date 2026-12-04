@@ -2,9 +2,10 @@ import { useState } from "react";
 import Header from "./Components/Header";
 import ELOMode from "./pages/ELOMode";
 import VSMode from "./pages/VSMode";
+import type { Modes } from "./types/Modes";
 
 export default function App() {
-  const [mode, setMode] = useState<"elo" | "vs">("elo");
+  const [mode, setMode] = useState<Modes>("Elo");
 
   return (
     <div className="">
@@ -13,7 +14,7 @@ export default function App() {
         className="flex justify-center gap-2 p-2"
         aria-label="Battle mode"
       ></nav>
-      {mode === "elo" ? <ELOMode /> : <VSMode />}
+      {mode === "Elo" ? <ELOMode /> : <VSMode />}
     </div>
   );
 }
