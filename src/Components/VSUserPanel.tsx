@@ -2,6 +2,7 @@ import ImportExportControls, {
   type ImportedCharacter,
 } from "./ImportExportControls";
 import type { User } from "../types/User";
+import CharacterDisplay from "./CharacterDisplay";
 
 type VSUserPanelProps = {
   user: User;
@@ -17,7 +18,7 @@ export default function VSUserPanel({
   onImport,
 }: VSUserPanelProps) {
   return (
-    <section className="p-3 bg-bg-quartz rounded-lg text-center">
+    <section className="p-3 bg-green-100 rounded-lg text-center">
       <label className="block">
         <span className="text-xl">User name</span>
         <input
@@ -34,8 +35,11 @@ export default function VSUserPanel({
       <ImportExportControls
         fileInputRef={fileInputRef}
         onImport={onImport}
-        importLabel={`📥 Import ${user.name || "user"} CSV`}
+        importLabel={`📥 Update character list`}
       />
+      {user.characters.map((character) => (
+        <CharacterDisplay char={character} />
+      ))}
     </section>
   );
 }

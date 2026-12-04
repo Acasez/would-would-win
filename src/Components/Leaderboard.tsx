@@ -1,4 +1,5 @@
 import type { Character } from "../types/Character";
+import CharacterDisplay from "./CharacterDisplay";
 
 // Leaderboard.tsx
 interface LeaderboardProps {
@@ -38,38 +39,13 @@ export default function Leaderboard({ characters }: LeaderboardProps) {
                     : 0;
 
                 return (
-                  <tr key={char.id} className="border-b border-bg-obsidian">
-                    <td
-                      style={{
-                        padding: "0.75rem",
-                        fontWeight: index < 3 ? "bold" : "normal",
-                      }}
-                    >
-                      {index + 1}
-                    </td>
-                    <td style={{ padding: "0.75rem" }}>{char.name}</td>
-                    <td
-                      style={{
-                        padding: "0.75rem",
-                        color: "#666",
-                        fontSize: "0.9rem",
-                      }}
-                    >
-                      {char.source}
-                    </td>
-                    <td
-                      style={{
-                        padding: "0.75rem",
-                        textAlign: "right",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      {char.elo}
-                    </td>
-                    <td style={{ padding: "0.75rem", textAlign: "right" }}>
-                      {totalMatches > 0 ? `${winRate}%` : "N/A"}
-                    </td>
-                  </tr>
+                  <CharacterDisplay
+                    key={char.name}
+                    char={char}
+                    index={index}
+                    winRate={winRate}
+                    totalMatches={totalMatches}
+                  />
                 );
               })}
           </tbody>

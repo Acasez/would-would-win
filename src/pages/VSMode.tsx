@@ -111,10 +111,10 @@ export default function VSMode() {
 
   return (
     <main className="p-2 mx-5">
-      <p className="mb-3 text-center text-sm">
-        Each CSV should have <code>ID</code>, <code>Name</code>, and{" "}
-        <code>Source</code> columns, in that order. Importing a new CSV replaces
-        that side&apos;s roster without resetting its score.
+      <p className="mb-3 text-center text-sm bg-bg-rules p-2">
+        To update characters, upload a CSV file with ID, Name and Source
+        columns, in that order. Importing a new CSV replaces that side roster
+        without resetting its score.
       </p>
 
       <div className="flex flex-row justify-between">
