@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import BattleCard from "../Components/BattleCard";
 import VSUserPanel from "../Components/VSUserPanel";
 import type { ImportedCharacter } from "../Components/ImportExportControls";
 import type { Character } from "../types/Character";
 import type { User } from "../types/User";
-
-type Side = "left" | "right";
+import type { Matchup, Side } from "../types/Matchup";
+import MatchupComponent from "../Components/Matchup";
 
 function randomIndex(length: number) {
   return Math.floor(Math.random() * length);
@@ -27,6 +26,8 @@ function loadUser(storageKey: string, legacyKey: string, name: string): User {
   return { name, characters: [], wins: 0 };
 }
 
+const MAX_MATCHUPS = 10;
+
 export default function VSMode() {
   const [leftUser, setLeftUser] = useState<User>(() =>
     loadUser("vsLeftUser", "vsLeftCharacters", "Side A"),
@@ -34,16 +35,8 @@ export default function VSMode() {
   const [rightUser, setRightUser] = useState<User>(() =>
     loadUser("vsRightUser", "vsRightCharacters", "Side B"),
   );
-  const [matchup, setMatchup] = useState(() => ({
-    left:
-      leftUser.characters.length > 0
-        ? randomIndex(leftUser.characters.length)
-        : null,
-    right:
-      rightUser.characters.length > 0
-        ? randomIndex(rightUser.characters.length)
-        : null,
-  }));
+  const [matchupCount, setMatchupCount] = useState(1);
+  const [matchups, setMatchups] = useState<Matchup[]>([]);
   const leftFileInputRef = useRef<HTMLInputElement>(null);
   const rightFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -55,19 +48,27 @@ export default function VSMode() {
     localStorage.setItem("vsRightUser", JSON.stringify(rightUser));
   }, [rightUser]);
 
-  const pickNewMatchup = (
-    leftRoster = leftUser.characters,
-    rightRoster = rightUser.characters,
-  ) => {
-    if (leftRoster.length === 0 || rightRoster.length === 0) {
-      setMatchup({ left: null, right: null });
+  const generateMatchups = () => {
+    if (leftUser.characters.length === 0 || rightUser.characters.length === 0) {
       return;
     }
 
-    setMatchup({
-      left: randomIndex(leftRoster.length),
-      right: randomIndex(rightRoster.length),
+    const count = Math.min(MAX_MATCHUPS, Math.max(1, matchupCount));
+    const newMatchups: Matchup[] = Array.from({ length: count }, (_, index) => {
+      const leftIndex = randomIndex(leftUser.characters.length);
+      const rightIndex = randomIndex(rightUser.characters.length);
+
+      return {
+        leftIndex,
+        rightIndex,
+        leftCharacter: leftUser.characters[leftIndex],
+        rightCharacter: rightUser.characters[rightIndex],
+        index,
+        winner: null,
+      };
     });
+
+    setMatchups(newMatchups);
   };
 
   const handleImport = (side: Side, parsedCharacters: ImportedCharacter[]) => {
@@ -89,11 +90,12 @@ export default function VSMode() {
       setRightUser(nextRightUser);
     }
 
-    pickNewMatchup(nextLeftUser.characters, nextRightUser.characters);
+    setMatchups([]);
   };
 
-  const chooseWinner = (side: Side) => {
-    if (matchup[side] === null) return;
+  const chooseWinner = (matchupIndex: number, side: Side) => {
+    const selectedMatchup = matchups[matchupIndex];
+    if (!selectedMatchup || selectedMatchup.winner) return;
 
     if (side === "left") {
       setLeftUser((user) => ({ ...user, wins: user.wins + 1 }));
@@ -101,23 +103,22 @@ export default function VSMode() {
       setRightUser((user) => ({ ...user, wins: user.wins + 1 }));
     }
 
-    pickNewMatchup();
+    setMatchups((current) =>
+      current.map((matchup, index) =>
+        index === matchupIndex ? { ...matchup, winner: side } : matchup,
+      ),
+    );
   };
 
-  const leftCharacter =
-    matchup.left === null ? null : leftUser.characters[matchup.left];
-  const rightCharacter =
-    matchup.right === null ? null : rightUser.characters[matchup.right];
-
   return (
-    <main className="p-2 mx-5">
-      <p className="mb-3 text-center text-sm bg-bg-rules p-2">
+    <main className="p-2">
+      <p className="mb-3 text-center text-sm bg-bg-rules py-2">
         To update characters, upload a CSV file with ID, Name and Source
         columns, in that order. Importing a new CSV replaces that side roster
         without resetting its score.
       </p>
 
-      <div className="flex flex-row justify-between">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
         <VSUserPanel
           user={leftUser}
           fileInputRef={leftFileInputRef}
@@ -125,35 +126,54 @@ export default function VSMode() {
           onImport={(characters) => handleImport("left", characters)}
         />
         <div>
-          {leftCharacter && rightCharacter ? (
-            <>
-              <div className="flex flex-row justify-center items-center gap-5 mb-3">
-                <BattleCard
-                  character={leftCharacter}
-                  handleVote={() => chooseWinner("left")}
-                  showStats={false}
-                />
-                <div className="self-center text-4xl text-remove text-shadow-lg">
-                  VS
-                </div>
-                <BattleCard
-                  character={rightCharacter}
-                  handleVote={() => chooseWinner("right")}
-                  showStats={false}
-                />
+          <div className="flex flex-col items-center gap-2 mb-4">
+            <label>
+              Number of matchups (1–{MAX_MATCHUPS})
+              <input
+                type="number"
+                min={1}
+                max={MAX_MATCHUPS}
+                value={matchupCount}
+                onChange={(event) => {
+                  const value = Number(event.target.value);
+                  if (Number.isFinite(value)) {
+                    setMatchupCount(
+                      Math.min(MAX_MATCHUPS, Math.max(1, Math.floor(value))),
+                    );
+                  }
+                }}
+                className="block w-full p-1 border border-bg-stone rounded"
+              />
+            </label>
+            <button
+              onClick={generateMatchups}
+              disabled={
+                leftUser.characters.length === 0 ||
+                rightUser.characters.length === 0
+              }
+              className="px-4 p-2 bg-purple-500 text-white rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Generate matchups
+            </button>
+          </div>
+          {matchups.length > 0 ? (
+            <section>
+              <h2 className="text-2xl text-center underline mb-3">Matchups</h2>
+              <div className="flex flex-col gap-2">
+                {matchups.map((matchup) => {
+                  return (
+                    <MatchupComponent
+                      matchup={matchup}
+                      chooseWinner={chooseWinner}
+                    />
+                  );
+                })}
               </div>
-              <div className="flex justify-center">
-                <button
-                  onClick={() => pickNewMatchup()}
-                  className="px-5 p-2 bg-purple-500 text-white rounded-lg cursor-pointer"
-                >
-                  Next matchup →
-                </button>
-              </div>
-            </>
+            </section>
           ) : (
             <p className="p-6 text-center">
-              Import a CSV for both sides to generate a matchup.
+              Import a CSV for both sides, choose a matchup count, and generate
+              the batch.
             </p>
           )}
         </div>
