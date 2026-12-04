@@ -5,61 +5,9 @@ import Leaderboard from "./Components/Leaderboard.tsx";
 import BattleCard from "./Components/BattleCard.tsx";
 import type { ICharacter } from "./types/Character.ts";
 import type { IMatchHistory } from "./types/MatchHistory.ts";
-
-const K_FACTOR = 48;
-const MIN_ELO_BEFORE_DROPPING = 800;
-
-function calculateNewElo(
-  winnerId: number,
-  loserId: number,
-  characters: ICharacter[],
-): ICharacter[] {
-  const charCopy = [...characters];
-  const winner = charCopy.find((c) => c.id === winnerId)!;
-  const loser = charCopy.find((c) => c.id === loserId)!;
-
-  const expectedWinner = 1 / (1 + Math.pow(10, (loser.elo - winner.elo) / 400));
-  const expectedLoser = 1 / (1 + Math.pow(10, (winner.elo - loser.elo) / 400));
-
-  winner.elo = Math.round(winner.elo + K_FACTOR * (1 - expectedWinner));
-  loser.elo = Math.round(loser.elo + K_FACTOR * (0 - expectedLoser));
-
-  return charCopy;
-}
-
-function parseCSV(
-  csvContent: string,
-): Omit<ICharacter, "wins" | "losses" | "elo">[] {
-  const lines = csvContent.trim().split("\n");
-  const dataLines = lines.slice(1);
-
-  return dataLines
-    .map((line) => {
-      const fields: string[] = [];
-      let current = "";
-      let inQuotes = false;
-
-      for (let i = 0; i < line.length; i++) {
-        const char = line[i];
-        if (char === '"') {
-          inQuotes = !inQuotes;
-        } else if (char === "," && !inQuotes) {
-          fields.push(current.trim());
-          current = "";
-        } else {
-          current += char;
-        }
-      }
-      fields.push(current.trim());
-
-      const id = parseInt(fields[0]) || 0;
-      const name = fields[1] || "Unknown";
-      const source = fields[2] || "Unknown";
-
-      return { id, name, source };
-    })
-    .filter((c) => c.id > 0);
-}
+import { MIN_ELO_BEFORE_DROPPING } from "./consts/EloConsts.ts";
+import { calculateNewElo } from "./utills/calculateElo.ts";
+import { parseCSV } from "./utills/importCharacters.ts";
 
 export default function App() {
   const [characters, setCharacters] = useState<ICharacter[]>([]);
