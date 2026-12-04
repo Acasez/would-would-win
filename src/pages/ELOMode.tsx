@@ -7,6 +7,7 @@ import { MIN_ELO_BEFORE_DROPPING } from "../consts/EloConsts";
 import { EXAMPLE_CHARS } from "../consts/ExampleChars";
 import type { Character } from "../types/Character";
 import type { MatchHistory } from "../types/MatchHistory";
+import type { ImportedCharacter } from "../Components/ImportExportControls";
 import { calculateNewElo } from "../utils/calculateElo";
 import { getRandomPair } from "../utils/getRandomPair";
 import ImportExportControls from "../Components/ImportExportControls";
@@ -33,6 +34,39 @@ export default function ELOMode() {
   const [eloRemovalNotices, setEloRemovalNotices] = useState<string[]>([]);
   const topTenRef = useRef<number[]>([]); // Store IDs of previous top 10
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImport = (parsedData: ImportedCharacter[]) => {
+    const battledChars = characters.filter((c) => c.wins > 0 || c.losses > 0);
+    const existingIds = new Set(battledChars.map((c) => c.id));
+    const newCharacters: Character[] = parsedData
+      .filter((c) => !existingIds.has(c.id))
+      .map((c) => ({ ...c, wins: 0, losses: 0, elo: 1000 }));
+    const droppedCount = characters.length - battledChars.length;
+
+    setCharacters([...battledChars, ...newCharacters]);
+    alert(
+      `Imported ${newCharacters.length} character(s).\n` +
+        `${droppedCount > 0 ? `Removed ${droppedCount} demo character(s) with no match history.` : ""}`,
+    );
+  };
+
+  const resetData = () => {
+    if (confirm("Are you sure? This will delete all battle history!")) {
+      localStorage.removeItem("battleCharacters");
+      window.location.reload();
+    }
+  };
+
+  const exportData = () => {
+    const dataStr = JSON.stringify(characters, null, 2);
+    const blob = new Blob([dataStr], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "battle_characters.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const pickNewPair = useCallback(() => {
     const pair = getRandomPair(characters);
@@ -217,8 +251,9 @@ export default function ELOMode() {
 
       <ImportExportControls
         fileInputRef={fileInputRef}
-        setCharacters={setCharacters}
-        characters={characters}
+        onImport={handleImport}
+        onExport={exportData}
+        onReset={resetData}
       />
       <ControlsHint />
 
