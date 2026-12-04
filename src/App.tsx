@@ -10,11 +10,28 @@ import { calculateNewElo } from "./utils/calculateElo.ts";
 import { parseCSV } from "./utils/importCharacters.ts";
 import { EXAMPLE_CHARS } from "./consts/ExampleChars.ts";
 
+function getRandomPair(characters: Character[]): [Character, Character] | null {
+  if (characters.length < 2) return null;
+
+  const leftIndex = Math.floor(Math.random() * characters.length);
+  let rightIndex = Math.floor(Math.random() * (characters.length - 1));
+  if (rightIndex >= leftIndex) rightIndex++;
+
+  return [characters[leftIndex], characters[rightIndex]];
+}
+
 export default function App() {
-  const [characters, setCharacters] = useState<Character[]>([]);
-  const [leftChar, setLeftChar] = useState<Character | null>(null);
-  const [rightChar, setRightChar] = useState<Character | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  const [characters, setCharacters] = useState<Character[]>(() => {
+    const saved = localStorage.getItem("battleCharacters");
+    return saved ? JSON.parse(saved) : EXAMPLE_CHARS;
+  });
+  const [initialPair] = useState(() => getRandomPair(characters));
+  const [leftChar, setLeftChar] = useState<Character | null>(
+    initialPair?.[0] ?? null,
+  );
+  const [rightChar, setRightChar] = useState<Character | null>(
+    initialPair?.[1] ?? null,
+  );
   const [lastMatch, setLastMatch] = useState<IMatchHistory | null>(null);
   const [topTenNotices, setTopTenNotices] = useState<
     {
@@ -27,36 +44,11 @@ export default function App() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const pickNewPair = useCallback(() => {
-    if (characters.length < 2) return;
+    const pair = getRandomPair(characters);
+    if (!pair) return;
 
-    let leftIndex, rightIndex;
-    do {
-      leftIndex = Math.floor(Math.random() * characters.length);
-      rightIndex = Math.floor(Math.random() * characters.length);
-    } while (leftIndex === rightIndex);
-
-    setLeftChar(characters[leftIndex]);
-    setRightChar(characters[rightIndex]);
-  }, [characters]);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("battleCharacters");
-    let initialChars: Character[];
-
-    if (saved) {
-      initialChars = JSON.parse(saved);
-    } else {
-      initialChars = EXAMPLE_CHARS;
-    }
-
-    setCharacters(initialChars);
-  }, []);
-
-  useEffect(() => {
-    if (characters.length >= 2 && !loaded) {
-      pickNewPair();
-      setLoaded(true);
-    }
+    setLeftChar(pair[0]);
+    setRightChar(pair[1]);
   }, [characters]);
 
   useEffect(() => {
@@ -270,14 +262,14 @@ export default function App() {
       {/* Top 10 Movement Notice */}
       {topTenNotices.length > 0 && (
         <div className="flex flex-col gap-1 p-1 mb-1 bg-bg-quartz border border-bg-stone">
-          <span className="text-lg">📈</span>
+          <span className="text-lg self-center">📈 Top Ten Change</span>
           <span>
             {topTenNotices.map((n, i) => (
-              <span key={i}>
+              <div key={i} className="text-center text-black">
                 <strong>{n.name}</strong>{" "}
                 {n.type === "in" ? "moved into" : "fell out of"} top 10
                 {i < topTenNotices.length - 1 ? ", " : ""}
-              </span>
+              </div>
             ))}
           </span>
         </div>
