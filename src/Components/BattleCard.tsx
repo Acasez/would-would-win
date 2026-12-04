@@ -3,9 +3,14 @@ import type { Character } from "../types/Character";
 interface BattleCardProps {
   character: Character;
   handleVote: (characterId: number) => void;
+  showStats?: boolean;
 }
 
-export default function BattleCard({ character, handleVote }: BattleCardProps) {
+export default function BattleCard({
+  character,
+  handleVote,
+  showStats = true,
+}: BattleCardProps) {
   return (
     <div
       onClick={() => handleVote(character.id)}
@@ -19,11 +24,13 @@ export default function BattleCard({ character, handleVote }: BattleCardProps) {
     >
       <h2 className="text-lg">{character.name}</h2>
       <p className="text-text-flavor">{character.source}</p>
-      <div className="mt-3">
-        <strong>ELO: {character.elo}</strong>
-        <br />
-        Record: {character.wins}W - {character.losses}L
-      </div>
+      {showStats && (
+        <div className="mt-3">
+          <strong>ELO: {character.elo}</strong>
+          <br />
+          Record: {character.wins}W - {character.losses}L
+        </div>
+      )}
     </div>
   );
 }
