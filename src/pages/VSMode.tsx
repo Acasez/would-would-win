@@ -4,7 +4,9 @@ import type { ImportedCharacter } from "../Components/ImportExportControls";
 import type { Character } from "../types/Character";
 import type { User } from "../types/User";
 import type { Matchup, Side } from "../types/Matchup";
-import MatchupComponent from "../Components/Matchup";
+import MatchupComponent from "../Components/MatchupComponent";
+import type { Setting } from "../types/Settings";
+import SettingsImport from "../Components/SettingsImport";
 
 function randomIndex(length: number) {
   return Math.floor(Math.random() * length);
@@ -37,6 +39,10 @@ export default function VSMode() {
   );
   const [matchupCount, setMatchupCount] = useState(1);
   const [matchups, setMatchups] = useState<Matchup[]>([]);
+  const [settings, setSettings] = useState<Setting[]>(() => {
+    const savedSettings = localStorage.getItem("vsSettings");
+    return savedSettings ? JSON.parse(savedSettings) : [];
+  });
   const leftFileInputRef = useRef<HTMLInputElement>(null);
   const rightFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -47,6 +53,10 @@ export default function VSMode() {
   useEffect(() => {
     localStorage.setItem("vsRightUser", JSON.stringify(rightUser));
   }, [rightUser]);
+
+  useEffect(() => {
+    localStorage.setItem("vsSettings", JSON.stringify(settings));
+  }, [settings]);
 
   const generateMatchups = () => {
     if (leftUser.characters.length === 0 || rightUser.characters.length === 0) {
@@ -65,6 +75,10 @@ export default function VSMode() {
         rightCharacter: rightUser.characters[rightIndex],
         index,
         winner: null,
+        setting:
+          settings.length > 0
+            ? settings[randomIndex(settings.length)]
+            : undefined,
       };
     });
 
@@ -117,6 +131,7 @@ export default function VSMode() {
         columns, in that order. Importing a new CSV replaces that side roster
         without resetting its score.
       </p>
+      <SettingsImport settings={settings} onImport={setSettings} />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
         <VSUserPanel

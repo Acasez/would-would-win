@@ -35,6 +35,27 @@ export default function MatchupComponent({
             : matchup.rightCharacter.name}
         </p>
       )}
+      {matchup.setting && (
+        <section className="mt-3 border-t border-bg-stone pt-2">
+          <h3 className="text-center font-semibold">
+            Setting: {matchup.setting.place}
+          </h3>
+          <p className="text-center">
+            {matchup.setting.type}
+            {matchup.setting.time ? ` · ${matchup.setting.time}` : ""}
+            {matchup.setting.timeLimit
+              ? ` · Time limit: ${matchup.setting.timeLimit}`
+              : ""}
+            {matchup.setting.distance !== undefined
+              ? ` · Distance: ${matchup.setting.distance} m`
+              : ""}
+          </p>
+          {matchup.setting.rules && <p>Rules: {matchup.setting.rules}</p>}
+          {matchup.setting.equipment && (
+            <p>Equipment: {matchup.setting.equipment}</p>
+          )}
+        </section>
+      )}
     </article>
   );
 }

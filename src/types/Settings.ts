@@ -1,12 +1,12 @@
 export type Setting = {
   id: number;
-  name: string;
+  place: string;
+  type: Type;
   rules?: string;
   time?: Time;
-  type: Type;
-  distance?: number;
+  distance?: number; //Meters
   equipment?: string;
-  timeLimit: string;
+  timeLimit?: string;
 };
 
 export type Time = "Day" | "Evening" | "Night";
