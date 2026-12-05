@@ -30,6 +30,15 @@ function loadUser(storageKey: string, legacyKey: string, name: string): User {
 
 const MAX_MATCHUPS = 10;
 
+function shuffledIndices(length: number) {
+  const indices = Array.from({ length }, (_, index) => index);
+  for (let index = indices.length - 1; index > 0; index--) {
+    const swapIndex = randomIndex(index + 1);
+    [indices[index], indices[swapIndex]] = [indices[swapIndex], indices[index]];
+  }
+  return indices;
+}
+
 export default function VSMode() {
   const [leftUser, setLeftUser] = useState<User>(() =>
     loadUser("vsLeftUser", "vsLeftCharacters", "Side A"),
@@ -43,6 +52,11 @@ export default function VSMode() {
     const savedSettings = localStorage.getItem("vsSettings");
     return savedSettings ? JSON.parse(savedSettings) : [];
   });
+  const availableMatchups = Math.min(
+    leftUser.characters.length,
+    rightUser.characters.length,
+  );
+  const maxMatchups = Math.min(MAX_MATCHUPS, availableMatchups);
   const leftFileInputRef = useRef<HTMLInputElement>(null);
   const rightFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -59,14 +73,16 @@ export default function VSMode() {
   }, [settings]);
 
   const generateMatchups = () => {
-    if (leftUser.characters.length === 0 || rightUser.characters.length === 0) {
+    if (maxMatchups === 0) {
       return;
     }
 
-    const count = Math.min(MAX_MATCHUPS, Math.max(1, matchupCount));
+    const count = Math.min(maxMatchups, Math.max(1, matchupCount));
+    const leftIndices = shuffledIndices(leftUser.characters.length);
+    const rightIndices = shuffledIndices(rightUser.characters.length);
     const newMatchups: Matchup[] = Array.from({ length: count }, (_, index) => {
-      const leftIndex = randomIndex(leftUser.characters.length);
-      const rightIndex = randomIndex(rightUser.characters.length);
+      const leftIndex = leftIndices[index];
+      const rightIndex = rightIndices[index];
 
       return {
         leftIndex,
@@ -103,6 +119,14 @@ export default function VSMode() {
     } else {
       setRightUser(nextRightUser);
     }
+
+    const nextAvailableMatchups = Math.min(
+      nextLeftUser.characters.length,
+      nextRightUser.characters.length,
+    );
+    setMatchupCount((count) =>
+      Math.min(count, MAX_MATCHUPS, Math.max(1, nextAvailableMatchups)),
+    );
 
     setMatchups([]);
   };
@@ -143,17 +167,20 @@ export default function VSMode() {
         <div>
           <div className="flex flex-col items-center gap-2 mb-4">
             <label>
-              Number of matchups (1–{MAX_MATCHUPS})
+              Number of matchups (1–{maxMatchups || 1})
               <input
                 type="number"
                 min={1}
-                max={MAX_MATCHUPS}
+                max={maxMatchups || 1}
                 value={matchupCount}
                 onChange={(event) => {
                   const value = Number(event.target.value);
                   if (Number.isFinite(value)) {
                     setMatchupCount(
-                      Math.min(MAX_MATCHUPS, Math.max(1, Math.floor(value))),
+                      Math.min(
+                        maxMatchups || 1,
+                        Math.max(1, Math.floor(value)),
+                      ),
                     );
                   }
                 }}
@@ -162,10 +189,7 @@ export default function VSMode() {
             </label>
             <button
               onClick={generateMatchups}
-              disabled={
-                leftUser.characters.length === 0 ||
-                rightUser.characters.length === 0
-              }
+              disabled={maxMatchups === 0}
               className="px-4 p-2 bg-purple-500 text-white rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Generate matchups
@@ -178,6 +202,7 @@ export default function VSMode() {
                 {matchups.map((matchup) => {
                   return (
                     <MatchupComponent
+                      key={matchup.index}
                       matchup={matchup}
                       chooseWinner={chooseWinner}
                     />
