@@ -1,40 +1,101 @@
 import type { Matchup, Side } from "../types/Matchup";
 import BattleCard from "./BattleCard";
+import {
+  writeCharacterDrag,
+  readCharacterDrag,
+} from "../utils/characterDrag";
 
-interface MatchupProps {
+type MatchupProps = {
   matchup: Matchup;
   chooseWinner: (matchupIndex: number, side: Side) => void;
-}
+  leftName: string;
+  rightName: string;
+  onDropCharacter: (
+    matchupIndex: number,
+    side: Side,
+    payload: NonNullable<ReturnType<typeof readCharacterDrag>>,
+  ) => void;
+};
 
 export default function MatchupComponent({
   matchup,
   chooseWinner,
+  leftName,
+  rightName,
+  onDropCharacter,
 }: MatchupProps) {
+  const handleDrop = (
+    event: React.DragEvent<HTMLDivElement>,
+    side: Side,
+  ) => {
+    event.preventDefault();
+    if (matchup.winner !== null) return;
+
+    const payload = readCharacterDrag(event.dataTransfer);
+    if (payload) onDropCharacter(matchup.index, side, payload);
+  };
+
+  const renderSide = (
+    side: Side,
+    name: string,
+    character: Matchup["leftCharacter"],
+    characterIndex: number | null,
+  ) => (
+    <div
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => handleDrop(event, side)}
+      className="min-w-0 flex-1 rounded border border-dashed border-bg-stone p-2"
+    >
+      <p className="mb-1 text-center text-sm font-semibold">{name}</p>
+      {character && characterIndex !== null ? (
+        <div
+          draggable={matchup.winner === null}
+          onDragStart={(event) =>
+            writeCharacterDrag(event.dataTransfer, {
+              side,
+              characterIndex,
+              sourceMatchupIndex: matchup.index,
+            })
+          }
+        >
+          <BattleCard
+            character={character}
+            handleVote={() => chooseWinner(matchup.index, side)}
+            showStats={false}
+          />
+        </div>
+      ) : (
+        <div className="flex min-h-24 items-center justify-center text-center text-sm text-text-flavor">
+          Drop a character here
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <article key={matchup.index} className="p-3 bg-bg-quartz rounded-lg">
       <div className="flex flex-row justify-center items-center gap-3">
-        <BattleCard
-          character={matchup.leftCharacter}
-          handleVote={() => chooseWinner(matchup.index, "left")}
-          showStats={false}
-        />
+        {renderSide("left", leftName, matchup.leftCharacter, matchup.leftIndex)}
         <div className="self-center text-2xl text-remove text-shadow-lg">
           VS
         </div>
-        <BattleCard
-          character={matchup.rightCharacter}
-          handleVote={() => chooseWinner(matchup.index, "right")}
-          showStats={false}
-        />
+        {renderSide(
+          "right",
+          rightName,
+          matchup.rightCharacter,
+          matchup.rightIndex,
+        )}
       </div>
-      {matchup.winner && (
-        <p className="mt-2 text-center">
-          Winner:{" "}
-          {matchup.winner === "left"
-            ? matchup.leftCharacter.name
-            : matchup.rightCharacter.name}
-        </p>
-      )}
+      {matchup.winner &&
+        matchup.leftCharacter &&
+        matchup.rightCharacter && (
+          <p className="mt-2 text-center">
+            Winner:{" "}
+            {matchup.winner === "left"
+              ? matchup.leftCharacter.name
+              : matchup.rightCharacter.name}
+          </p>
+        )}
       {matchup.setting && (
         <section className="mt-3 border-t border-bg-stone pt-2">
           <h3 className="text-center font-semibold">

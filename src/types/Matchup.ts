@@ -2,8 +2,10 @@ import type { Character } from "./Character";
 import type { Setting } from "./Settings";
 
 export type Matchup = {
-  leftCharacter: Character;
-  rightCharacter: Character;
+  leftIndex: number | null;
+  rightIndex: number | null;
+  leftCharacter: Character | null;
+  rightCharacter: Character | null;
   winner: Side | null;
   index: number;
   setting?: Setting;

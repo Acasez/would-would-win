@@ -7,6 +7,8 @@ import type { Matchup, Side } from "../types/Matchup";
 import MatchupComponent from "../Components/MatchupComponent";
 import type { Setting } from "../types/Settings";
 import SettingsImport from "../Components/SettingsImport";
+import CharacterPool from "../Components/CharacterPool";
+import type { CharacterDragPayload } from "../utils/characterDrag";
 
 function randomIndex(length: number) {
   return Math.floor(Math.random() * length);
@@ -48,6 +50,12 @@ export default function VSMode() {
   );
   const [matchupCount, setMatchupCount] = useState(1);
   const [matchups, setMatchups] = useState<Matchup[]>([]);
+  const [leftCandidateIndices, setLeftCandidateIndices] = useState<number[]>(
+    [],
+  );
+  const [rightCandidateIndices, setRightCandidateIndices] = useState<number[]>(
+    [],
+  );
   const [settings, setSettings] = useState<Setting[]>(() => {
     const savedSettings = localStorage.getItem("vsSettings");
     return savedSettings ? JSON.parse(savedSettings) : [];
@@ -80,15 +88,14 @@ export default function VSMode() {
     const count = Math.min(maxMatchups, Math.max(1, matchupCount));
     const leftIndices = shuffledIndices(leftUser.characters.length);
     const rightIndices = shuffledIndices(rightUser.characters.length);
+    const selectedLeftIndices = leftIndices.slice(0, count);
+    const selectedRightIndices = rightIndices.slice(0, count);
     const newMatchups: Matchup[] = Array.from({ length: count }, (_, index) => {
-      const leftIndex = leftIndices[index];
-      const rightIndex = rightIndices[index];
-
       return {
-        leftIndex,
-        rightIndex,
-        leftCharacter: leftUser.characters[leftIndex],
-        rightCharacter: rightUser.characters[rightIndex],
+        leftIndex: null,
+        rightIndex: null,
+        leftCharacter: null,
+        rightCharacter: null,
         index,
         winner: null,
         setting:
@@ -99,6 +106,8 @@ export default function VSMode() {
     });
 
     setMatchups(newMatchups);
+    setLeftCandidateIndices(selectedLeftIndices);
+    setRightCandidateIndices(selectedRightIndices);
   };
 
   const handleImport = (side: Side, parsedCharacters: ImportedCharacter[]) => {
@@ -129,11 +138,20 @@ export default function VSMode() {
     );
 
     setMatchups([]);
+    setLeftCandidateIndices([]);
+    setRightCandidateIndices([]);
   };
 
   const chooseWinner = (matchupIndex: number, side: Side) => {
     const selectedMatchup = matchups[matchupIndex];
-    if (!selectedMatchup || selectedMatchup.winner) return;
+    if (
+      !selectedMatchup ||
+      selectedMatchup.winner ||
+      !selectedMatchup.leftCharacter ||
+      !selectedMatchup.rightCharacter
+    ) {
+      return;
+    }
 
     if (side === "left") {
       setLeftUser((user) => ({ ...user, wins: user.wins + 1 }));
@@ -147,6 +165,111 @@ export default function VSMode() {
       ),
     );
   };
+
+  const dropCharacter = (
+    matchupIndex: number,
+    side: Side,
+    payload: CharacterDragPayload,
+  ) => {
+    if (payload.side !== side) return;
+
+    const targetMatchup = matchups.find(
+      (matchup) => matchup.index === matchupIndex,
+    );
+    const candidates =
+      side === "left" ? leftCandidateIndices : rightCandidateIndices;
+    const roster = side === "left" ? leftUser.characters : rightUser.characters;
+    const character = roster[payload.characterIndex];
+    if (
+      !targetMatchup ||
+      targetMatchup.winner !== null ||
+      !candidates.includes(payload.characterIndex) ||
+      !character
+    ) {
+      return;
+    }
+
+    const sourceMatchup =
+      payload.sourceMatchupIndex === undefined
+        ? null
+        : matchups.find(
+            (matchup) => matchup.index === payload.sourceMatchupIndex,
+          );
+    if (
+      payload.sourceMatchupIndex !== undefined &&
+      (!sourceMatchup ||
+        sourceMatchup.winner !== null ||
+        (side === "left"
+          ? sourceMatchup.leftIndex
+          : sourceMatchup.rightIndex) !== payload.characterIndex)
+    ) {
+      return;
+    }
+    if (
+      sourceMatchup &&
+      sourceMatchup.index === targetMatchup.index
+    ) {
+      return;
+    }
+    if (
+      !sourceMatchup &&
+      matchups.some(
+        (matchup) =>
+          (side === "left" ? matchup.leftIndex : matchup.rightIndex) ===
+          payload.characterIndex,
+      )
+    ) {
+      return;
+    }
+
+    const previousCharacterIndex =
+      side === "left" ? targetMatchup.leftIndex : targetMatchup.rightIndex;
+    const previousCharacter =
+      previousCharacterIndex === null
+        ? null
+        : roster[previousCharacterIndex] ?? null;
+
+    setMatchups((current) =>
+      current.map((matchup) => {
+        if (matchup.index === matchupIndex) {
+          return side === "left"
+            ? {
+                ...matchup,
+                leftIndex: payload.characterIndex,
+                leftCharacter: character,
+              }
+            : {
+                ...matchup,
+                rightIndex: payload.characterIndex,
+                rightCharacter: character,
+              };
+        }
+
+        if (sourceMatchup && matchup.index === sourceMatchup.index) {
+          return side === "left"
+            ? {
+                ...matchup,
+                leftIndex: previousCharacterIndex,
+                leftCharacter: previousCharacter,
+              }
+            : {
+                ...matchup,
+                rightIndex: previousCharacterIndex,
+                rightCharacter: previousCharacter,
+              };
+        }
+
+        return matchup;
+      }),
+    );
+  };
+
+  const usedLeftIndices = matchups
+    .map((matchup) => matchup.leftIndex)
+    .filter((index): index is number => index !== null);
+  const usedRightIndices = matchups
+    .map((matchup) => matchup.rightIndex)
+    .filter((index): index is number => index !== null);
 
   return (
     <main className="p-2">
@@ -198,6 +321,26 @@ export default function VSMode() {
           {matchups.length > 0 ? (
             <section>
               <h2 className="text-2xl text-center underline mb-3">Matchups</h2>
+              <div className="mb-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+                <CharacterPool
+                  side="left"
+                  name={leftUser.name}
+                  characters={leftUser.characters}
+                  candidateIndices={leftCandidateIndices}
+                  assignedIndices={usedLeftIndices}
+                />
+                <CharacterPool
+                  side="right"
+                  name={rightUser.name}
+                  characters={rightUser.characters}
+                  candidateIndices={rightCandidateIndices}
+                  assignedIndices={usedRightIndices}
+                />
+              </div>
+              <p className="mb-2 text-center text-sm">
+                Drag characters into the matchup slots. You can drag assigned
+                characters between matchups to swap or move them.
+              </p>
               <div className="flex flex-col gap-2">
                 {matchups.map((matchup) => {
                   return (
@@ -205,6 +348,9 @@ export default function VSMode() {
                       key={matchup.index}
                       matchup={matchup}
                       chooseWinner={chooseWinner}
+                      leftName={leftUser.name}
+                      rightName={rightUser.name}
+                      onDropCharacter={dropCharacter}
                     />
                   );
                 })}
@@ -213,7 +359,7 @@ export default function VSMode() {
           ) : (
             <p className="p-6 text-center">
               Import a CSV for both sides, choose a matchup count, and generate
-              the batch.
+              empty matchups and character pools.
             </p>
           )}
         </div>
