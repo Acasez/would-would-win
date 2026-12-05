@@ -22,7 +22,7 @@ export default function CharacterPool({
   );
 
   return (
-    <section className="rounded border border-bg-stone p-2">
+    <section className="rounded border border-bg-stone p-2 max-w-75">
       <h3 className="mb-2 text-center font-semibold">
         {name} characters to assign
       </h3>

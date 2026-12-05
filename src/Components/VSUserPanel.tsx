@@ -18,7 +18,7 @@ export default function VSUserPanel({
   onImport,
 }: VSUserPanelProps) {
   return (
-    <section className="p-3 bg-green-100 rounded-lg text-center">
+    <section className="p-3 bg-green-100 rounded-lg text-center max-w-100">
       <label className="block">
         <span className="text-xl">User name</span>
         <input

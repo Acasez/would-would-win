@@ -205,10 +205,7 @@ export default function VSMode() {
     ) {
       return;
     }
-    if (
-      sourceMatchup &&
-      sourceMatchup.index === targetMatchup.index
-    ) {
+    if (sourceMatchup && sourceMatchup.index === targetMatchup.index) {
       return;
     }
     if (
@@ -227,7 +224,7 @@ export default function VSMode() {
     const previousCharacter =
       previousCharacterIndex === null
         ? null
-        : roster[previousCharacterIndex] ?? null;
+        : (roster[previousCharacterIndex] ?? null);
 
     setMatchups((current) =>
       current.map((matchup) => {
@@ -280,14 +277,14 @@ export default function VSMode() {
       </p>
       <SettingsImport settings={settings} onImport={setSettings} />
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="flex flex-row justify-between">
         <VSUserPanel
           user={leftUser}
           fileInputRef={leftFileInputRef}
           onNameChange={(name) => setLeftUser((user) => ({ ...user, name }))}
           onImport={(characters) => handleImport("left", characters)}
         />
-        <div>
+        <div className="w-full">
           <div className="flex flex-col items-center gap-2 mb-4">
             <label>
               Number of matchups (1–{maxMatchups || 1})
@@ -319,9 +316,9 @@ export default function VSMode() {
             </button>
           </div>
           {matchups.length > 0 ? (
-            <section>
+            <section className="w-full">
               <h2 className="text-2xl text-center underline mb-3">Matchups</h2>
-              <div className="mb-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="flex flex-row">
                 <CharacterPool
                   side="left"
                   name={leftUser.name}
@@ -329,6 +326,26 @@ export default function VSMode() {
                   candidateIndices={leftCandidateIndices}
                   assignedIndices={usedLeftIndices}
                 />
+                <div className="w-200 m-2">
+                  <p className="mb-2 text-center text-sm">
+                    Drag characters into the matchup slots. You can drag
+                    assigned characters between matchups to swap or move them.
+                  </p>
+                  <div className="flex flex-col gap-2">
+                    {matchups.map((matchup) => {
+                      return (
+                        <MatchupComponent
+                          key={matchup.index}
+                          matchup={matchup}
+                          chooseWinner={chooseWinner}
+                          leftName={leftUser.name}
+                          rightName={rightUser.name}
+                          onDropCharacter={dropCharacter}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
                 <CharacterPool
                   side="right"
                   name={rightUser.name}
@@ -336,24 +353,6 @@ export default function VSMode() {
                   candidateIndices={rightCandidateIndices}
                   assignedIndices={usedRightIndices}
                 />
-              </div>
-              <p className="mb-2 text-center text-sm">
-                Drag characters into the matchup slots. You can drag assigned
-                characters between matchups to swap or move them.
-              </p>
-              <div className="flex flex-col gap-2">
-                {matchups.map((matchup) => {
-                  return (
-                    <MatchupComponent
-                      key={matchup.index}
-                      matchup={matchup}
-                      chooseWinner={chooseWinner}
-                      leftName={leftUser.name}
-                      rightName={rightUser.name}
-                      onDropCharacter={dropCharacter}
-                    />
-                  );
-                })}
               </div>
             </section>
           ) : (
