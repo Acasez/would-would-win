@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import BattleCard from "../Components/BattleCard";
 import ControlsHint from "../Components/ControlsHint";
 import CSVImportInstructions from "../Components/CSVImportInstructions";
 import Leaderboard from "../Components/Leaderboard";
@@ -11,18 +10,36 @@ import type { ImportedCharacter } from "../Components/ImportExportControls";
 import { calculateNewElo } from "../utils/calculateElo";
 import { getRandomPair } from "../utils/getRandomPair";
 import ImportExportControls from "../Components/ImportExportControls";
+import MatchupComponent from "../Components/MatchupComponent";
+import SettingsImport from "../Components/SettingsImport";
+import type { Matchup } from "../types/Matchup";
+import type { Setting } from "../types/Settings";
+
+function randomSetting(settings: Setting[]) {
+  return settings[Math.floor(Math.random() * settings.length)] ?? null;
+}
 
 export default function ELOMode() {
   const [characters, setCharacters] = useState<Character[]>(() => {
     const saved = localStorage.getItem("battleCharacters");
     return saved ? JSON.parse(saved) : EXAMPLE_CHARS;
   });
+  const [settings, setSettings] = useState<Setting[]>(() => {
+    const saved = localStorage.getItem("eloSettings");
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [settingsEnabled, setSettingsEnabled] = useState(
+    () => localStorage.getItem("eloSettingsEnabled") === "true",
+  );
   const [initialPair] = useState(() => getRandomPair(characters));
   const [leftChar, setLeftChar] = useState<Character | null>(
     initialPair?.[0] ?? null,
   );
   const [rightChar, setRightChar] = useState<Character | null>(
     initialPair?.[1] ?? null,
+  );
+  const [currentSetting, setCurrentSetting] = useState<Setting | null>(() =>
+    settingsEnabled ? randomSetting(settings) : null,
   );
   const [lastMatch, setLastMatch] = useState<MatchHistory | null>(null);
   const [topTenNotices, setTopTenNotices] = useState<
@@ -53,6 +70,8 @@ export default function ELOMode() {
   const resetData = () => {
     if (confirm("Are you sure? This will delete all battle history!")) {
       localStorage.removeItem("battleCharacters");
+      localStorage.removeItem("eloSettings");
+      localStorage.removeItem("eloSettingsEnabled");
       window.location.reload();
     }
   };
@@ -74,13 +93,27 @@ export default function ELOMode() {
 
     setLeftChar(pair[0]);
     setRightChar(pair[1]);
-  }, [characters]);
+    setCurrentSetting(settingsEnabled ? randomSetting(settings) : null);
+  }, [characters, settings, settingsEnabled]);
+
+  const handleSettingsToggle = (enabled: boolean) => {
+    setSettingsEnabled(enabled);
+    setCurrentSetting(enabled ? randomSetting(settings) : null);
+  };
 
   useEffect(() => {
     if (characters.length > 0) {
       localStorage.setItem("battleCharacters", JSON.stringify(characters));
     }
   }, [characters]);
+
+  useEffect(() => {
+    localStorage.setItem("eloSettings", JSON.stringify(settings));
+  }, [settings]);
+
+  useEffect(() => {
+    localStorage.setItem("eloSettingsEnabled", String(settingsEnabled));
+  }, [settingsEnabled]);
 
   const MIN_CHARS_FOR_TOP_TEN_NOTICES = 30;
   const updateTopTen = (updatedChars: Character[]) => {
@@ -125,6 +158,7 @@ export default function ELOMode() {
         prevCharacters: characters.map((c) => ({ ...c })),
         prevLeft: { ...leftChar },
         prevRight: { ...rightChar },
+        prevSetting: currentSetting,
         winnerName: winner.name,
         loserName: loser.name,
       });
@@ -156,7 +190,7 @@ export default function ELOMode() {
       setCharacters([...filteredChars]);
       pickNewPair();
     },
-    [leftChar, rightChar, characters, pickNewPair],
+    [leftChar, rightChar, characters, currentSetting, pickNewPair],
   );
 
   const handleUndo = useCallback(() => {
@@ -165,6 +199,7 @@ export default function ELOMode() {
     setCharacters(lastMatch.prevCharacters);
     setLeftChar(lastMatch.prevLeft);
     setRightChar(lastMatch.prevRight);
+    setCurrentSetting(lastMatch.prevSetting ?? null);
     setLastMatch(null);
   }, [lastMatch]);
 
@@ -255,16 +290,43 @@ export default function ELOMode() {
         onExport={exportData}
         onReset={resetData}
       />
+      <SettingsImport
+        settings={settings}
+        onImport={(importedSettings) => {
+          setSettings(importedSettings);
+          if (settingsEnabled) {
+            setCurrentSetting(randomSetting(importedSettings));
+          }
+        }}
+      />
+      <label className="mb-3 flex justify-center gap-2">
+        <input
+          type="checkbox"
+          checked={settingsEnabled}
+          disabled={settings.length === 0}
+          onChange={(event) => handleSettingsToggle(event.target.checked)}
+        />
+        Use a random setting for each matchup
+      </label>
+
       <ControlsHint />
 
-      {/* Battle Cards */}
-      <div className="flex flew-row justify-center gap-5 mb-3">
-        <BattleCard character={leftChar} handleVote={handleVote} />
-        <div className="self-center align-middle text-4xl bold text-remove text-shadow-lg">
-          VS
-        </div>
-
-        <BattleCard character={rightChar} handleVote={handleVote} />
+      <div className="mb-3 flex flex-row justify-center gap-5">
+        <MatchupComponent
+          matchup={{
+            leftIndex: characters.findIndex((character) => character.id === leftChar.id),
+            rightIndex: characters.findIndex((character) => character.id === rightChar.id),
+            leftCharacter: leftChar,
+            rightCharacter: rightChar,
+            winner: null,
+            index: 0,
+            setting: currentSetting ?? undefined,
+          } satisfies Matchup}
+          chooseWinner={(_, side) =>
+            handleVote(side === "left" ? leftChar.id : rightChar.id)
+          }
+          showStats
+        />
       </div>
 
       <div style={{ textAlign: "center", marginBottom: "3rem" }}>

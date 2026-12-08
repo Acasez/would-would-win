@@ -8,28 +8,32 @@ import {
 type MatchupProps = {
   matchup: Matchup;
   chooseWinner: (matchupIndex: number, side: Side) => void;
-  leftName: string;
-  rightName: string;
-  onDropCharacter: (
+  leftName?: string;
+  rightName?: string;
+  onDropCharacter?: (
     matchupIndex: number,
     side: Side,
     payload: NonNullable<ReturnType<typeof readCharacterDrag>>,
   ) => void;
+  enableReassignment?: boolean;
+  showStats?: boolean;
 };
 
 export default function MatchupComponent({
   matchup,
   chooseWinner,
-  leftName,
-  rightName,
+  leftName = "Left",
+  rightName = "Right",
   onDropCharacter,
+  enableReassignment = false,
+  showStats = false,
 }: MatchupProps) {
   const handleDrop = (
     event: React.DragEvent<HTMLDivElement>,
     side: Side,
   ) => {
     event.preventDefault();
-    if (matchup.winner !== null) return;
+    if (matchup.winner !== null || !onDropCharacter) return;
 
     const payload = readCharacterDrag(event.dataTransfer);
     if (payload) onDropCharacter(matchup.index, side, payload);
@@ -42,33 +46,48 @@ export default function MatchupComponent({
     characterIndex: number | null,
   ) => (
     <div
-      onDragOver={(event) => event.preventDefault()}
-      onDrop={(event) => handleDrop(event, side)}
-      className="min-w-0 flex-1 rounded border border-dashed border-bg-stone p-2"
+      onDragOver={
+        enableReassignment ? (event) => event.preventDefault() : undefined
+      }
+      onDrop={
+        enableReassignment
+          ? (event) => handleDrop(event, side)
+          : undefined
+      }
+      className={
+        enableReassignment
+          ? "min-w-0 flex-1 rounded border border-dashed border-bg-stone p-2"
+          : "min-w-0 flex-1"
+      }
     >
-      <p className="mb-1 text-center text-sm font-semibold">{name}</p>
+      {enableReassignment && (
+        <p className="mb-1 text-center text-sm font-semibold">{name}</p>
+      )}
       {character && characterIndex !== null ? (
         <div
-          draggable={matchup.winner === null}
-          onDragStart={(event) =>
-            writeCharacterDrag(event.dataTransfer, {
-              side,
-              characterIndex,
-              sourceMatchupIndex: matchup.index,
-            })
+          draggable={enableReassignment && matchup.winner === null}
+          onDragStart={
+            enableReassignment
+              ? (event) =>
+                  writeCharacterDrag(event.dataTransfer, {
+                    side,
+                    characterIndex,
+                    sourceMatchupIndex: matchup.index,
+                  })
+              : undefined
           }
         >
           <BattleCard
             character={character}
             handleVote={() => chooseWinner(matchup.index, side)}
-            showStats={false}
+            showStats={showStats}
           />
         </div>
-      ) : (
+      ) : enableReassignment ? (
         <div className="flex min-h-24 items-center justify-center text-center text-sm text-text-flavor">
           Drop a character here
         </div>
-      )}
+      ) : null}
     </div>
   );
 
